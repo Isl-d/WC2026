@@ -1,0 +1,49 @@
+WC2026 — most-likely bracket (favourite path)
+
+
+== Round of 32 ==
+  [73] South Korea              vs Canada                   ->  Canada
+  [74] Germany                  vs Scotland                 ->  Germany
+  [75] Netherlands              vs Morocco                  ->  Netherlands
+  [76] Brazil                   vs Japan                    ->  Brazil
+  [77] France                   vs Egypt                    ->  France
+  [78] Ecuador                  vs Norway                   ->  Norway
+  [79] Mexico                   vs Ivory Coast              ->  Mexico
+  [80] England                  vs Senegal                  ->  England
+  [81] United States            vs Bosnia and Herzegovina   ->  United States
+  [82] Belgium                  vs Czech Republic           ->  Belgium
+  [83] Colombia                 vs Croatia                  ->  Colombia
+  [84] Spain                    vs Austria                  ->  Spain
+  [85] Switzerland              vs Sweden                   ->  Switzerland
+  [86] Argentina                vs Uruguay                  ->  Argentina
+  [87] Portugal                 vs Algeria                  ->  Portugal
+  [88] Australia                vs Iran                     ->  Australia
+
+== Round of 16 ==
+  [89] Germany                  vs France                   ->  France
+  [90] Canada                   vs Netherlands              ->  Netherlands
+  [91] Brazil                   vs Norway                   ->  Brazil
+  [92] Mexico                   vs England                  ->  England
+  [93] Colombia                 vs Spain                    ->  Spain
+  [94] United States            vs Belgium                  ->  Belgium
+  [95] Argentina                vs Australia                ->  Argentina
+  [96] Switzerland              vs Portugal                 ->  Portugal
+
+== Quarter-final ==
+  [97] France                   vs Netherlands              ->  France
+  [98] Brazil                   vs England                  ->  England
+  [99] Spain                    vs Belgium                  ->  Spain
+  [100] Argentina                vs Portugal                 ->  Argentina
+
+== Semi-final ==
+  [101] France                   vs England                  ->  England
+  [102] Spain                    vs Argentina                ->  Argentina
+
+== Third-place play-off ==
+  [103] France                   vs Spain                    ->  Spain
+
+== Final ==
+  [104] England                  vs Argentina                ->  Argentina
+
+*** PREDICTED CHAMPION: Argentina ***
+*** PREDICTED BRONZE:   Spain ***

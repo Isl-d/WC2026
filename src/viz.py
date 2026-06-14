@@ -1,0 +1,223 @@
+"""Stage-by-stage prediction images with flags and scores (for the README).
+
+Produces:
+  outputs/viz/group_stage.png            — 12 group cards: predicted table + fixtures
+  outputs/viz/knockout_round_of_32.png   — match cards with flags + predicted scores
+  outputs/viz/knockout_round_of_16.png
+  outputs/viz/knockout_quarter-finals.png
+  outputs/viz/knockout_semi-finals.png
+  outputs/viz/knockout_final.png         — final + third-place play-off
+"""
+from __future__ import annotations
+import os
+import numpy as np
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from matplotlib.offsetbox import OffsetImage, AnnotationBbox
+from matplotlib.patches import FancyBboxPatch
+
+from src.flags import flag_image, ensure_flags
+from config.tournaments import HOSTS_2026
+
+VIZ_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "outputs", "viz")
+GREEN = "#0a7d2c"
+AMBER = "#c9921f"
+INK = "#1c1c1c"
+GREY = "#8a8a8a"
+CARD = "#f6f6f4"
+LINE = "#dddddd"
+
+
+# ---- score helpers ---------------------------------------------------------
+def _setting(a, b):
+    """(home, away, neutral) with host advantage, mirroring simulate._setting."""
+    ha, hb = a in HOSTS_2026, b in HOSTS_2026
+    if ha and not hb:
+        return a, b, False
+    if hb and not ha:
+        return b, a, False
+    return a, b, True
+
+
+def predicted_score(model, a, b):
+    """Most-likely scoreline for fixture a vs b, returned in (a, b) order."""
+    home, away, neutral = _setting(a, b)
+    M = model.score_matrix(home, away, neutral)
+    i, j = np.unravel_index(np.argmax(M), M.shape)  # home goals, away goals
+    return (i, j) if home == a else (j, i)
+
+
+def decisive_score(model, winner, loser):
+    """Most-likely *decisive* scoreline (winner wins), in (winner, loser) order."""
+    home, away, neutral = _setting(winner, loser)
+    M = model.score_matrix(home, away, neutral)
+    if home == winner:
+        mask = np.tril(np.ones_like(M), -1)   # home > away
+    else:
+        mask = np.triu(np.ones_like(M), 1)    # away > home
+    Mm = M * mask
+    i, j = np.unravel_index(np.argmax(Mm), M.shape)
+    gw, gl = (i, j) if home == winner else (j, i)
+    return gw, gl
+
+
+# ---- drawing primitives ----------------------------------------------------
+def _flag(ax, team, x, y, zoom=0.30):
+    img = flag_image(team)
+    if img is None:
+        return
+    ab = AnnotationBbox(OffsetImage(img, zoom=zoom), (x, y), frameon=True,
+                        box_alignment=(0.5, 0.5), pad=0.1,
+                        bboxprops=dict(edgecolor=LINE, linewidth=0.5))
+    ax.add_artist(ab)
+
+
+def _card(ax, x, y, w, h, fc=CARD):
+    ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.02,rounding_size=0.15",
+                                fc=fc, ec=LINE, lw=1.0, mutation_aspect=1))
+
+
+# ---- group stage -----------------------------------------------------------
+def _fixed_results(played):
+    fixed = {}
+    for r in played.itertuples(index=False):
+        fixed[(r.home_team, r.away_team)] = (int(r.home_score), int(r.away_score))
+    return fixed
+
+
+def _draw_group_card(ax, g, teams, by_team, fixed, model):
+    ax.set_xlim(0, 10); ax.set_ylim(0, 12); ax.axis("off")
+    rows = sorted([by_team[t] for t in teams],
+                  key=lambda r: (-r["exp_pts"], -r["exp_gd"], -r["exp_gf"]))
+    ax.text(0.15, 11.5, f"Group {g}", fontsize=16, fontweight="bold", color=INK)
+    ax.text(6.7, 11.55, "Pts", fontsize=9, color=GREY, ha="center")
+    ax.text(7.9, 11.55, "GD", fontsize=9, color=GREY, ha="center")
+    ax.text(9.2, 11.55, "Q%", fontsize=9, color=GREY, ha="center")
+    y = 10.6
+    for rank, r in enumerate(rows):
+        color = GREEN if rank < 2 else (AMBER if rank == 2 else GREY)
+        _flag(ax, r["team"], 0.55, y, zoom=0.30)
+        ax.text(1.15, y, r["team"], fontsize=12, va="center", color=INK,
+                fontweight="bold" if rank < 2 else "normal")
+        ax.text(6.7, y, f"{r['exp_pts']:.1f}", fontsize=11, va="center", ha="center", color=INK)
+        ax.text(7.9, y, f"{r['exp_gd']:+.1f}", fontsize=11, va="center", ha="center", color=INK)
+        ax.text(9.2, y, f"{r['R32']*100:.0f}", fontsize=11, va="center", ha="center",
+                color=color, fontweight="bold")
+        y -= 0.82
+    # fixtures
+    ax.plot([0.2, 9.8], [6.7, 6.7], color=LINE, lw=1.0)
+    ax.text(0.2, 6.15, "Fixtures  (FT = played · else predicted)", fontsize=9, color=GREY)
+    fy = 5.4
+    for i in range(4):
+        for j in range(i + 1, 4):
+            ta, tb = teams[i], teams[j]
+            if (ta, tb) in fixed:
+                (ga, gb), tag = fixed[(ta, tb)], "FT"
+            elif (tb, ta) in fixed:
+                gb2, ga2 = fixed[(tb, ta)]; ga, gb, tag = ga2, gb2, "FT"
+            else:
+                ga, gb = predicted_score(model, ta, tb); tag = "pred"
+            sc_color = INK if tag == "FT" else GREY
+            _flag(ax, ta, 0.55, fy, zoom=0.20)
+            ax.text(1.05, fy, ta[:13], fontsize=10, va="center", ha="left", color=INK)
+            ax.text(5.0, fy, f"{ga} – {gb}", fontsize=11, va="center", ha="center",
+                    fontweight="bold", color=sc_color)
+            ax.text(4.0, fy, tag, fontsize=6.5, va="center", ha="right",
+                    color=GREEN if tag == "FT" else GREY)
+            ax.text(8.95, fy, tb[:13], fontsize=10, va="center", ha="right", color=INK)
+            _flag(ax, tb, 9.45, fy, zoom=0.20)
+            fy -= 0.85
+
+
+def render_group_page(letters, groups, played, by_team, model, title, path):
+    fixed = _fixed_results(played)
+    fig, axes = plt.subplots(3, 2, figsize=(15, 18))
+    fig.suptitle(title, fontsize=21, fontweight="bold", y=0.997)
+    for idx, ax in enumerate(axes.ravel()):
+        if idx >= len(letters):
+            ax.axis("off"); continue
+        g = letters[idx]
+        _draw_group_card(ax, g, groups[g], by_team, fixed, model)
+    plt.tight_layout(rect=[0, 0, 1, 0.985])
+    os.makedirs(VIZ_DIR, exist_ok=True)
+    plt.savefig(path, dpi=110, bbox_inches="tight")
+    plt.close()
+    return path
+
+
+def render_group_stage(model, groups, played, sim_rows):
+    """Two readable pages: groups A–F and G–L."""
+    by_team = {r["team"]: r for r in sim_rows}
+    letters = list(groups.keys())
+    p1 = render_group_page(letters[:6], groups, played, by_team, model,
+                           "FIFA World Cup 2026 — Predicted Group Stage (A–F)",
+                           os.path.join(VIZ_DIR, "group_stage_1.png"))
+    p2 = render_group_page(letters[6:], groups, played, by_team, model,
+                           "FIFA World Cup 2026 — Predicted Group Stage (G–L)",
+                           os.path.join(VIZ_DIR, "group_stage_2.png"))
+    return [p1, p2]
+
+
+# ---- knockout stages -------------------------------------------------------
+def _match_card(ax, x, y, w, team_a, team_b, ga, gb, winner, mid=None):
+    h = 1.0
+    _card(ax, x, y, w, h)
+    cy_a, cy_b = y + 0.68, y + 0.30
+    for team, cy, gl in ((team_a, cy_a, ga), (team_b, cy_b, gb)):
+        win = team == winner
+        _flag(ax, team, x + 0.32, cy, zoom=0.22)
+        ax.text(x + 0.62, cy, team[:18], fontsize=10, va="center",
+                color=GREEN if win else INK, fontweight="bold" if win else "normal")
+        ax.text(x + w - 0.25, cy, str(gl), fontsize=11, va="center", ha="right",
+                color=GREEN if win else INK, fontweight="bold" if win else "normal")
+    if mid:
+        ax.text(x + 0.06, y + 0.5, f"{mid}", fontsize=6, va="center", ha="left",
+                color=GREY, rotation=90)
+
+
+def render_knockout_round(round_name, matches, model, path=None):
+    """matches: list of (mid, team_a, team_b, winner). Predicted scores computed here."""
+    n = len(matches)
+    ncol = 2 if n > 4 else 1
+    nrow = int(np.ceil(n / ncol))
+    fig_h = max(2.2, nrow * 1.25 + 1.0)
+    fig_w = 7.2 * ncol
+    fig, ax = plt.subplots(figsize=(fig_w, fig_h))
+    ax.set_xlim(0, ncol * 7.0); ax.set_ylim(0, nrow * 1.25 + 0.6)
+    ax.axis("off")
+    ax.text(0.1, nrow * 1.25 + 0.25, f"FIFA World Cup 2026 — {round_name}",
+            fontsize=15, fontweight="bold", color=INK)
+    cw = 6.4
+    for k, (mid, a, b, w) in enumerate(matches):
+        col = k % ncol
+        row = k // ncol
+        x = col * 7.0 + 0.2
+        y = (nrow - 1 - row) * 1.25 + 0.1
+        gw, gl = decisive_score(model, w, a if w != a else b)  # winner, loser goals
+        if w == a:
+            ga, gb = gw, gl
+        else:
+            ga, gb = gl, gw
+        _match_card(ax, x, y, cw, a, b, ga, gb, w, mid=mid)
+    plt.tight_layout()
+    fname = "knockout_" + round_name.lower().replace(" ", "_").replace("/", "-") + ".png"
+    path = path or os.path.join(VIZ_DIR, fname)
+    os.makedirs(VIZ_DIR, exist_ok=True)
+    plt.savefig(path, dpi=120, bbox_inches="tight")
+    plt.close()
+    return path
+
+
+def render_all_knockouts(bracket, model):
+    """Render one image per knockout stage from the deterministic bracket."""
+    paths = {}
+    stage_keys = [("Round of 32", "R32"), ("Round of 16", "R16"),
+                  ("Quarter-finals", "QF"), ("Semi-finals", "SF")]
+    for label, key in stage_keys:
+        paths[label] = render_knockout_round(label, bracket[key], model)
+    # final + third place as one image
+    tp = bracket["ThirdPlace"]; fn = bracket["Final"]
+    paths["Final"] = render_knockout_round("Final", [fn], model)
+    paths["Third place"] = render_knockout_round("Third-place play-off", [tp], model)
+    return paths

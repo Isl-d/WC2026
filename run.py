@@ -20,7 +20,7 @@ from src.benchmark_odds import compare
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--sims", type=int, default=20000)
+    ap.add_argument("--sims", type=int, default=250000)
     ap.add_argument("--xi", type=float, default=0.0006, help="time-decay (tuned on backtest)")
     ap.add_argument("--features", default="elo+squad",
                     choices=list(FEATURE_SETS),

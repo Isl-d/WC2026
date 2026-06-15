@@ -18,10 +18,13 @@ best-third bipartite assignment, and reports a **bronze-medal** probability alon
 
 ## Predicted tournament — stage by stage
 
+> **Updated 15 June 2026** — conditioned on all **12 group matches played through 14 June**
+> (incl. Germany 7–1 Curaçao, Sweden 5–1 Tunisia, Netherlands 2–2 Japan, Ivory Coast 1–0
+> Ecuador) and on **current injuries/absences**; **250,000** Monte-Carlo simulations.
+>
 > Predicted **final group standings** (expected points / goal difference / qualification %),
 > and the most-likely **knockout path with scores**. Group fixtures marked **FT** are already
-> played (real scores); everything else is the model's most-likely scoreline. Predictions are
-> conditioned on the 8 completed group matches and on **current injuries/absences**.
+> played (real scores); everything else is the model's most-likely scoreline.
 
 ### Group stage
 ![Groups A–F](outputs/viz/group_stage_1.png)
@@ -43,9 +46,12 @@ best-third bipartite assignment, and reports a **bronze-medal** probability alon
 ![Third-place play-off](outputs/viz/knockout_third-place_play-off.png)
 ![Final](outputs/viz/knockout_final.png)
 
-**Predicted champion: 🇦🇷 Argentina** · **Runner-up: 🏴󠁧󠁢󠁥󠁮󠁧󠁿 England** · **Bronze: 🇪🇸 Spain**
-*(most-likely / favourite path; the title probability ~14% means many other paths are possible —
-see [`outputs/title_odds.csv`](outputs/title_odds.csv) for the full distribution.)*
+**Highest title probability: 🇪🇸 Spain 14.7%** · 🇦🇷 Argentina 14.2% · 🇧🇷 Brazil 10.0% ·
+🏴󠁧󠁢󠁥󠁮󠁧󠁿 England 9.0%.
+The images above show the single **most-likely bracket path**, which ends 🇦🇷 **Argentina** champion,
+🏴󠁧󠁢󠁥󠁮󠁧󠁿 England runner-up, 🇪🇸 Spain bronze. These differ because no single path is likely
+(the favourite is only ~15%): Spain wins the *most* possible brackets, but Argentina sits on the
+most-likely *individual* path. Full distribution in [`outputs/title_odds.csv`](outputs/title_odds.csv).
 
 ## Why a goals model (not a W/D/L classifier)
 A classifier predicts who wins a match but **cannot produce goals, points, or
@@ -57,14 +63,14 @@ knockout outcomes. It is also validated before use.
 ```bash
 pip install pandas numpy scipy scikit-learn xgboost matplotlib networkx
 # data/results.csv, data/shootouts.csv, data/goalscorers.csv already present
-python run.py --sims 20000          # full run -> outputs/
+python run.py --sims 250000         # full run -> outputs/
 python run.py --quick               # fast smoke run (3k sims, no figure)
 python run.py --backtest            # validation + decay tuning only
 ```
 
 ## How it works (pipeline)
 1. **load.py** — ingest results/shootouts, normalize country names, split played
-   history from WC2026 fixtures (8 played, 64 scheduled), reconstruct the 12 groups
+   history from WC2026 fixtures (12 played through 14 June, 60 scheduled), reconstruct the 12 groups
    from fixture pairings and validate against the official seeded anchors.
 2. **elo.py** — chronological World-Football-Elo (tournament-weighted K, margin-of-
    victory multiplier, home advantage).
@@ -74,7 +80,7 @@ python run.py --backtest            # validation + decay tuning only
 4. **dixon_coles.py** — penalized-MLE bivariate Poisson with time decay, low-score
    correction, home term, and a fitted coefficient per covariate. `score_matrix()`
    gives the full scoreline distribution for any fixture.
-5. **simulate.py** — live-mode Monte Carlo: fix the 8 played results, sample the 64
+5. **simulate.py** — live-mode Monte Carlo: fix the 12 played results, sample the 60
    remaining group games, apply FIFA tiebreakers, advance top-2 + 8 best thirds
    (assigned to R32 slots by bipartite matching), play out R32→Final with
    shootout-resolved draws. Hosts (USA/MEX/CAN) get home advantage.
@@ -139,13 +145,14 @@ feature — but it is the lever that actually changes predictions.
   `elo+squad+klement`, `all`. All measured near-equivalent OOS (see above) — Elo carries
   the signal; the rest are available but redundant.
 - `--no-injuries` ignore the current availability adjustments.
-- `--sims` Monte-Carlo runs (default 20000). `--seed` reproducibility.
+- `--sims` Monte-Carlo runs (default 250000). `--seed` reproducibility.
 - `config/squad_strength.py`, `config/fundamentals.py`, `config/availability.py`,
   `config/odds_2026.py` are point-in-time snapshots — edit to refresh priors / injuries /
   market benchmark.
 
 ## Notes
-- Tournament is **live** (data through June 2026): predictions are conditioned on the
-  8 completed group matches. Re-running after more results updates the forecast.
+- Tournament is **live**: predictions are conditioned on the **12 group matches played
+  through 14 June 2026**. The 15 June fixtures had not finished at the time of this update,
+  so they remain unplayed in the data. Re-running after more results updates the forecast.
 - Squad-strength values are an approximate committed snapshot (Transfermarkt blocks
   automated fetching); they feed a z-scored prior, so relative ordering is what matters.

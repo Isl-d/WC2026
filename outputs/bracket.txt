@@ -3,20 +3,20 @@ WC2026 — most-likely bracket (favourite path)
 
 == Round of 32 ==
   [73] South Korea              vs Canada                   ->  Canada
-  [74] Germany                  vs Scotland                 ->  Germany
+  [74] Germany                  vs Japan                    ->  Germany
   [75] Netherlands              vs Morocco                  ->  Netherlands
-  [76] Brazil                   vs Japan                    ->  Brazil
-  [77] France                   vs Egypt                    ->  France
-  [78] Ecuador                  vs Norway                   ->  Norway
-  [79] Mexico                   vs Ivory Coast              ->  Mexico
-  [80] England                  vs Senegal                  ->  England
+  [76] Brazil                   vs Sweden                   ->  Brazil
+  [77] France                   vs Scotland                 ->  France
+  [78] Ivory Coast              vs Norway                   ->  Norway
+  [79] Mexico                   vs Senegal                  ->  Mexico
+  [80] England                  vs Algeria                  ->  England
   [81] United States            vs Bosnia and Herzegovina   ->  United States
   [82] Belgium                  vs Czech Republic           ->  Belgium
   [83] Colombia                 vs Croatia                  ->  Colombia
   [84] Spain                    vs Austria                  ->  Spain
-  [85] Switzerland              vs Sweden                   ->  Switzerland
+  [85] Switzerland              vs Egypt                    ->  Switzerland
   [86] Argentina                vs Uruguay                  ->  Argentina
-  [87] Portugal                 vs Algeria                  ->  Portugal
+  [87] Portugal                 vs Ecuador                  ->  Portugal
   [88] Australia                vs Iran                     ->  Australia
 
 == Round of 16 ==

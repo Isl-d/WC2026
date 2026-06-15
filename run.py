@@ -79,7 +79,11 @@ def main():
     if not args.quick:
         report.save_bracket_figure(bracket, rows)
         from src import viz
+        as_of = b["wc26_played"]["date"].max().strftime("%d %b %Y")
+        viz.set_stamp(f"Model prediction · data through {as_of} · "
+                      f"{n:,} simulations · features={args.features}")
         print("Rendering stage images (flags + scores) ...")
+        viz.render_title_odds(rows)
         viz.render_group_stage(model, b["groups"], b["wc26_played"], rows)
         viz.render_all_knockouts(bracket, model)
 

@@ -26,6 +26,13 @@ best-third bipartite assignment, and reports a **bronze-medal** probability alon
 > and the most-likely **knockout path with scores**. Group fixtures marked **FT** are already
 > played (real scores); everything else is the model's most-likely scoreline.
 
+### Title probability
+![Title probability](outputs/viz/title_odds.png)
+
+> The chart above is the headline forecast (Spain now narrowly ahead after Matchday 4). The
+> bracket images below show the single **most-likely path**, which still ends with Argentina —
+> because no one path is likely (~15%), the path-favourite and the probability-leader can differ.
+
 ### Group stage
 ![Groups A–F](outputs/viz/group_stage_1.png)
 ![Groups G–L](outputs/viz/group_stage_2.png)
@@ -137,7 +144,8 @@ feature — but it is the lever that actually changes predictions.
 - `group_standings.csv` — per team: expected points, GF, GA, GD, P(advance).
 - `title_odds.csv` — P(champion / bronze / final / semi / quarter / R16 / advance), ranked.
 - `bracket.txt` + `bracket.png` — most-likely (favourite-path) knockout bracket.
-- `viz/*.png` — the stage-by-stage images above (flags + scores), regenerated each run.
+- `viz/*.png` — the stage-by-stage images above (title-odds chart, group cards, knockout
+  rounds; flags + scores), date-stamped and regenerated each run.
 
 ## Tuning knobs
 - `--xi` time decay (default 0.0006, tuned on the WC2018/2022 backtest).

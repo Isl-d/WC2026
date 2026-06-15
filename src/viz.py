@@ -27,6 +27,18 @@ INK = "#1c1c1c"
 GREY = "#8a8a8a"
 CARD = "#f6f6f4"
 LINE = "#dddddd"
+STAMP = ""  # set by run via set_stamp(); e.g. "data through 14 Jun 2026 · 250k sims"
+
+
+def set_stamp(text):
+    global STAMP
+    STAMP = text
+
+
+def _stamp(fig):
+    if STAMP:
+        fig.text(0.5, 0.004, STAMP, ha="center", va="bottom", fontsize=8,
+                 color=GREY, style="italic")
 
 
 # ---- score helpers ---------------------------------------------------------
@@ -139,7 +151,8 @@ def render_group_page(letters, groups, played, by_team, model, title, path):
             ax.axis("off"); continue
         g = letters[idx]
         _draw_group_card(ax, g, groups[g], by_team, fixed, model)
-    plt.tight_layout(rect=[0, 0, 1, 0.985])
+    plt.tight_layout(rect=[0, 0.02, 1, 0.985])
+    _stamp(fig)
     os.makedirs(VIZ_DIR, exist_ok=True)
     plt.savefig(path, dpi=110, bbox_inches="tight")
     plt.close()
@@ -201,10 +214,41 @@ def render_knockout_round(round_name, matches, model, path=None):
             ga, gb = gl, gw
         _match_card(ax, x, y, cw, a, b, ga, gb, w, mid=mid)
     plt.tight_layout()
+    _stamp(fig)
     fname = "knockout_" + round_name.lower().replace(" ", "_").replace("/", "-") + ".png"
     path = path or os.path.join(VIZ_DIR, fname)
     os.makedirs(VIZ_DIR, exist_ok=True)
     plt.savefig(path, dpi=120, bbox_inches="tight")
+    plt.close()
+    return path
+
+
+def render_title_odds(sim_rows, path=None, top=16):
+    """Horizontal bar chart of title probability with flags — the headline visual."""
+    rows = sorted(sim_rows, key=lambda r: -r["Champion"])[:top]
+    teams = [r["team"] for r in rows]
+    pct = [r["Champion"] * 100 for r in rows]
+    fig, ax = plt.subplots(figsize=(11, 0.55 * len(rows) + 1.2))
+    y = list(range(len(rows)))[::-1]  # highest at top
+    maxp = max(pct)
+    for yi, t, p in zip(y, teams, pct):
+        ax.barh(yi, p, height=0.62, color=GREEN if p == maxp else "#3f7d57",
+                alpha=0.92 if p == maxp else 0.65, zorder=2)
+        _flag(ax, t, -maxp * 0.085, yi, zoom=0.22)
+        ax.text(-maxp * 0.060, yi, t, ha="left", va="center", fontsize=11,
+                color=INK, fontweight="bold" if p == maxp else "normal")
+        ax.text(p + maxp * 0.012, yi, f"{p:.1f}%", ha="left", va="center",
+                fontsize=10.5, color=INK, fontweight="bold" if p == maxp else "normal")
+    ax.set_xlim(-maxp * 0.10, maxp * 1.15)
+    ax.set_ylim(-0.7, len(rows) - 0.3)
+    ax.axis("off")
+    ax.set_title("FIFA World Cup 2026 — Title probability (% to win)",
+                 fontsize=15, fontweight="bold", loc="left", color=INK, pad=14)
+    plt.tight_layout(rect=[0, 0.03, 1, 1])
+    _stamp(fig)
+    path = path or os.path.join(VIZ_DIR, "title_odds.png")
+    os.makedirs(VIZ_DIR, exist_ok=True)
+    plt.savefig(path, dpi=130, bbox_inches="tight")
     plt.close()
     return path
 

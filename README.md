@@ -18,26 +18,27 @@ best-third bipartite assignment, and reports a **bronze-medal** probability alon
 
 ## Predicted tournament — stage by stage
 
-> **Updated 15 June 2026** — conditioned on all **12 group matches played through 14 June**
-> (incl. Germany 7–1 Curaçao, Sweden 5–1 Tunisia, Netherlands 2–2 Japan, Ivory Coast 1–0
-> Ecuador) and on **current injuries/absences**; **250,000** Monte-Carlo simulations.
+> **Updated 1 July 2026 — knockout mode, Round of 32.** The group stage is complete and the
+> **Round of 32 is underway**. The forecast starts from the **real R32 bracket**, fixes the
+> **7 R32 ties already decided** (Canada, Paraguay, Morocco, Brazil, France, Norway, Mexico
+> advanced), and Monte-Carlo simulates the rest to the Final — **250,000** simulations. R32 cards
+> marked **FT** are real results; **pred** cards are simulated.
 >
-> Predicted **final group standings** (expected points / goal difference / qualification %),
-> and the most-likely **knockout path with scores**. Group fixtures marked **FT** are already
-> played (real scores); everything else is the model's most-likely scoreline.
+> Run it with `python run_knockout.py --sims 250000`.
 
 ### Title probability
 ![Title probability](outputs/viz/title_odds.png)
 
-> The chart above is the headline forecast (Spain now narrowly ahead after Matchday 4). The
-> bracket images below show the single **most-likely path**, which still ends with Argentina —
-> because no one path is likely (~15%), the path-favourite and the probability-leader can differ.
+> Headline forecast. 🇦🇷 **Argentina leads at ~18.9%** on a favourable draw, ahead of Spain,
+> France and Brazil. The bracket images below trace the single **most-likely path**, which happens
+> to end with **Spain** lifting the trophy — because no one path is likely, the path champion can
+> differ from the probability leader. Trust the chart for "who's most likely to win". Full
+> distribution in [`outputs/title_odds.csv`](outputs/title_odds.csv).
 
-### Group stage
-![Groups A–F](outputs/viz/group_stage_1.png)
-![Groups G–L](outputs/viz/group_stage_2.png)
+### Final group standings
+![Final group standings](outputs/viz/group_stage_final.png)
 
-### Round of 32
+### Round of 32 (7 played, rest simulated)
 ![Round of 32](outputs/viz/knockout_round_of_32.png)
 
 ### Round of 16
@@ -53,12 +54,11 @@ best-third bipartite assignment, and reports a **bronze-medal** probability alon
 ![Third-place play-off](outputs/viz/knockout_third-place_play-off.png)
 ![Final](outputs/viz/knockout_final.png)
 
-**Highest title probability: 🇪🇸 Spain 14.7%** · 🇦🇷 Argentina 14.2% · 🇧🇷 Brazil 10.0% ·
-🏴󠁧󠁢󠁥󠁮󠁧󠁿 England 9.0%.
-The images above show the single **most-likely bracket path**, which ends 🇦🇷 **Argentina** champion,
-🏴󠁧󠁢󠁥󠁮󠁧󠁿 England runner-up, 🇪🇸 Spain bronze. These differ because no single path is likely
-(the favourite is only ~15%): Spain wins the *most* possible brackets, but Argentina sits on the
-most-likely *individual* path. Full distribution in [`outputs/title_odds.csv`](outputs/title_odds.csv).
+> **Caveats (1 July update):** the four "best third-placed" R32 matchups (USA / Belgium /
+> Switzerland / Colombia opponents) depend on goal-difference tiebreakers I couldn't fully verify,
+> so those pairings are a reconstruction. The 15–27 June group scores weren't reliably retrievable,
+> so team strength (Elo) reflects data **through 14 June** plus current injuries — not the
+> group-stage run. Norway–Ivory Coast (originally excluded as "ongoing") is included as decided.
 
 ## Why a goals model (not a W/D/L classifier)
 A classifier predicts who wins a match but **cannot produce goals, points, or
@@ -70,7 +70,8 @@ knockout outcomes. It is also validated before use.
 ```bash
 pip install pandas numpy scipy scikit-learn xgboost matplotlib networkx
 # data/results.csv, data/shootouts.csv, data/goalscorers.csv already present
-python run.py --sims 250000         # full run -> outputs/
+python run.py --sims 250000         # group-stage live mode -> outputs/
+python run_knockout.py --sims 250000  # KNOCKOUT MODE (group stage complete) -> outputs/
 python run.py --quick               # fast smoke run (3k sims, no figure)
 python run.py --backtest            # validation + decay tuning only
 ```

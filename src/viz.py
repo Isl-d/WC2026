@@ -173,7 +173,7 @@ def render_group_stage(model, groups, played, sim_rows):
 
 
 # ---- knockout stages -------------------------------------------------------
-def _match_card(ax, x, y, w, team_a, team_b, ga, gb, winner, mid=None):
+def _match_card(ax, x, y, w, team_a, team_b, ga, gb, winner, mid=None, tag=None):
     h = 1.0
     _card(ax, x, y, w, h)
     cy_a, cy_b = y + 0.68, y + 0.30
@@ -187,6 +187,9 @@ def _match_card(ax, x, y, w, team_a, team_b, ga, gb, winner, mid=None):
     if mid:
         ax.text(x + 0.06, y + 0.5, f"{mid}", fontsize=6, va="center", ha="left",
                 color=GREY, rotation=90)
+    if tag:
+        ax.text(x + w - 0.25, y + 0.06, tag, fontsize=6.5, va="center", ha="right",
+                color=GREEN if tag == "FT" else GREY)
 
 
 def render_knockout_round(round_name, matches, model, path=None):
@@ -202,23 +205,63 @@ def render_knockout_round(round_name, matches, model, path=None):
     ax.text(0.1, nrow * 1.25 + 0.25, f"FIFA World Cup 2026 — {round_name}",
             fontsize=15, fontweight="bold", color=INK)
     cw = 6.4
-    for k, (mid, a, b, w) in enumerate(matches):
+    for k, m in enumerate(matches):
+        mid, a, b, w = m[0], m[1], m[2], m[3]
+        real = m[4] if len(m) > 4 else None
+        fixed = m[5] if len(m) > 5 else False
         col = k % ncol
         row = k // ncol
         x = col * 7.0 + 0.2
         y = (nrow - 1 - row) * 1.25 + 0.1
-        gw, gl = decisive_score(model, w, a if w != a else b)  # winner, loser goals
-        if w == a:
-            ga, gb = gw, gl
+        if real is not None:
+            ga, gb = real
         else:
-            ga, gb = gl, gw
-        _match_card(ax, x, y, cw, a, b, ga, gb, w, mid=mid)
+            gw, gl = decisive_score(model, w, a if w != a else b)
+            ga, gb = (gw, gl) if w == a else (gl, gw)
+        tag = "FT" if fixed else "pred"
+        _match_card(ax, x, y, cw, a, b, ga, gb, w, mid=mid, tag=tag)
     plt.tight_layout()
     _stamp(fig)
     fname = "knockout_" + round_name.lower().replace(" ", "_").replace("/", "-") + ".png"
     path = path or os.path.join(VIZ_DIR, fname)
     os.makedirs(VIZ_DIR, exist_ok=True)
     plt.savefig(path, dpi=120, bbox_inches="tight")
+    plt.close()
+    return path
+
+
+def render_final_groups(standings, qualified_thirds, path=None):
+    """Real final group standings (12 cards). standings: {G: [(team, pts|None), ...]}.
+    Top 2 green (advanced), qualified best-thirds amber, others grey."""
+    qthirds = set(qualified_thirds)
+    letters = list(standings.keys())
+    fig, axes = plt.subplots(4, 3, figsize=(15, 15))
+    fig.suptitle("FIFA World Cup 2026 — Final Group Standings", fontsize=19,
+                 fontweight="bold", y=0.997)
+    for idx, ax in enumerate(axes.ravel()):
+        ax.set_xlim(0, 10); ax.set_ylim(0, 10); ax.axis("off")
+        if idx >= len(letters):
+            continue
+        g = letters[idx]
+        ax.text(0.15, 9.4, f"Group {g}", fontsize=14, fontweight="bold", color=INK)
+        ax.text(9.2, 9.45, "Pts", fontsize=9, color=GREY, ha="center")
+        y = 8.4
+        for rank, (team, pts) in enumerate(standings[g]):
+            advanced = rank < 2
+            best_third = rank == 2 and team in qthirds
+            color = GREEN if advanced else (AMBER if best_third else GREY)
+            _flag(ax, team, 0.55, y, zoom=0.30)
+            label = team + ("  ✓" if (advanced or best_third) else "")
+            ax.text(1.2, y, label, fontsize=11.5, va="center", color=color,
+                    fontweight="bold" if (advanced or best_third) else "normal")
+            ax.text(9.2, y, "-" if pts is None else str(pts), fontsize=11,
+                    va="center", ha="center", color=INK)
+            y -= 1.05
+    plt.tight_layout(rect=[0, 0.02, 1, 0.985])
+    _stamp(fig)
+    path = path or os.path.join(VIZ_DIR, "group_stage_final.png")
+    os.makedirs(VIZ_DIR, exist_ok=True)
+    plt.savefig(path, dpi=110, bbox_inches="tight")
     plt.close()
     return path
 

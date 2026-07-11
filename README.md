@@ -18,27 +18,26 @@ best-third bipartite assignment, and reports a **bronze-medal** probability alon
 
 ## Predicted tournament — stage by stage
 
-> **Updated 10 July 2026 — knockout mode, quarter-finals.** The group stage, Round of 32 and
-> Round of 16 are complete, and **1 of 4 quarter-finals is done** (France 2–0 Morocco). The
-> forecast fixes every decided match (25 of them) and Monte-Carlo simulates the rest — the three
-> remaining QFs, the semis, third-place and Final — over **250,000** simulations. Cards marked
-> **FT** are real results (a few winner-known-score-unknown ties show the model's likely score);
-> **pred** cards are simulated.
+> **Updated 11 July 2026 — knockout mode, quarter-finals (2 of 4 done).** Group stage, R32 and
+> R16 are complete; **France 2–0 Morocco** and **Spain 2–1 Belgium** are decided, so the first
+> semi-final is set — a blockbuster **France vs Spain**. England–Norway and Argentina–Switzerland
+> are still to play. The forecast fixes every decided match and Monte-Carlo simulates the rest —
+> the two remaining QFs, the semis, third-place and Final — over **250,000** simulations.
 >
-> **Seven teams remain:** France (already in the semis), Norway, England, Spain, Belgium,
-> Argentina, Switzerland. Biggest R16 shock: **Norway knocked out Brazil 2–1**.
+> **Six teams remain:** France & Spain (both in the semis, drawn against each other), plus
+> Norway, England, Argentina, Switzerland.
 > Run it with `python run_knockout.py --sims 250000`.
 
 ### Title probability
 ![Title probability](outputs/viz/title_odds.png)
 
-> Headline forecast among the seven survivors:
-> 🇫🇷 **France 24.2%** · 🇦🇷 Argentina 23.3% · 🇪🇸 Spain 22.3% · 🏴󠁧󠁢󠁥󠁮󠁧󠁿 England 17.3% ·
-> 🇧🇪 Belgium 6.3% · 🇳🇴 Norway 3.6% · 🇨🇭 Switzerland 3.0%.
-> France leads because it is the only side **already through to the semi-finals**. The bracket
-> images below trace the single **most-likely path** (which ends with Spain); because no one path
-> is likely, the path champion can differ from the probability leader — trust the chart for
-> "who's most likely to win". Full distribution in [`outputs/title_odds.csv`](outputs/title_odds.csv).
+> Headline forecast among the six survivors:
+> 🇪🇸 **Spain 34.0%** · 🇦🇷 Argentina 23.5% · 🇫🇷 France 19.8% · 🏴󠁧󠁢󠁥󠁮󠁧󠁿 England 16.1% ·
+> 🇳🇴 Norway 3.3% · 🇨🇭 Switzerland 3.2%.
+> Spain has surged because it is favoured to win the **France vs Spain semi-final** — which also
+> drops France, since one of the two must go out in the last four. This time the probability leader
+> and the most-likely-path champion agree: **Spain**. Full distribution in
+> [`outputs/title_odds.csv`](outputs/title_odds.csv).
 
 ### Final group standings
 ![Final group standings](outputs/viz/group_stage_final.png)
@@ -49,21 +48,20 @@ best-third bipartite assignment, and reports a **bronze-medal** probability alon
 ### Round of 16 (complete)
 ![Round of 16](outputs/viz/knockout_round_of_16.png)
 
-### Quarter-finals (1 of 4 played)
+### Quarter-finals (2 of 4 played)
 ![Quarter-finals](outputs/viz/knockout_quarter-finals.png)
 
-### Semi-finals
+### Semi-finals (France vs Spain set)
 ![Semi-finals](outputs/viz/knockout_semi-finals.png)
 
 ### Third-place play-off & Final
 ![Third-place play-off](outputs/viz/knockout_third-place_play-off.png)
 ![Final](outputs/viz/knockout_final.png)
 
-> **Caveats (10 July update):** the four "best third-placed" R32 matchups (USA / Belgium /
-> Switzerland / Colombia opponents) depend on goal-difference tiebreakers I couldn't fully verify,
-> so those pairings are a reconstruction (all four of those teams are now eliminated, so it does
-> not affect the live forecast). The 15–27 June group scores weren't reliably retrievable, so team
-> strength (Elo) reflects data **through 14 June** plus current injuries — not the group-stage run.
+> **Caveats (11 July update):** the four "best third-placed" R32 matchups are a reconstruction
+> (all four of those teams are now eliminated, so no effect on the live forecast). The 15–27 June
+> group scores weren't reliably retrievable, so team strength (Elo) reflects data **through 14
+> June** plus current injuries — not the group-stage run.
 
 ## Why a goals model (not a W/D/L classifier)
 A classifier predicts who wins a match but **cannot produce goals, points, or

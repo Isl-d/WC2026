@@ -72,7 +72,9 @@ QF = {
 }
 
 # Semifinals (101-102), third-place play-off (103), Final (104).
-SF = {101: (97, 98), 102: (99, 100)}
+# Real 2026 bracket: QF1 (m97, France side) meets QF3 (m99, Spain side) in one semi, and
+# QF2 (m98) meets QF4 (m100) in the other — confirmed by the actual France–Spain semifinal.
+SF = {101: (97, 99), 102: (98, 100)}
 # Third place: contested by the LOSERS of SF matches 101 & 102.
 THIRD_PLACE = {103: (101, 102)}
 FINAL = {104: (101, 102)}

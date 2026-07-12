@@ -1,15 +1,16 @@
-"""Real WC2026 knockout state as of 11 July 2026 (quarter-finals, 2 of 4 done).
+"""Real WC2026 knockout state as of 12 July 2026 (all quarter-finals done, semis set).
 
-Group stage + Round of 32 + Round of 16 are complete; France 2–0 Morocco and Spain 2–1
-Belgium are the two decided quarter-finals, so the first semi-final is set: FRANCE vs SPAIN.
-England–Norway and Argentina–Switzerland are still to play. The pipeline runs in KNOCKOUT
-MODE: it fixes every decided match (KNOWN_RESULTS, keyed by official match id) and
-Monte-Carlo simulates the rest (the 2 remaining QFs → SF → 3rd place → Final).
+Group stage + R32 + R16 + all four quarter-finals are complete. The FINAL FOUR is set:
+  Semi-final 1: FRANCE vs SPAIN   (14 Jul)
+  Semi-final 2: ENGLAND vs ARGENTINA (15 Jul)
+Neither semi has been played yet. The pipeline runs in KNOCKOUT MODE: it fixes every decided
+match (KNOWN_RESULTS, keyed by official match id) and Monte-Carlo simulates the rest
+(2 semis → 3rd place → Final).
 
-Alive teams: France & Spain (both into the semis, and drawn against each other), plus
-Norway, England, Argentina, Switzerland. Notable: Norway knocked out Brazil in the R16.
+Quarter-final results: France 2–0 Morocco, Spain 2–1 Belgium, England 2–1 Norway,
+Argentina 3–1 Switzerland (a.e.t.). Notable earlier: Norway knocked out Brazil in the R16.
 
-Sources: CBS / Yahoo / FIFA WC2026 coverage, 28 Jun – 11 Jul 2026.
+Sources: CBS / Yahoo / FIFA WC2026 coverage, 28 Jun – 12 Jul 2026.
 
 Caveats: individual 15–27 June group scores were not reliably retrievable, so Elo/model
 strength reflects results.csv (through 14 June) + current injuries, not the group run.
@@ -17,7 +18,7 @@ A few early-knockout exact scores (winner known, score not) are shown as the mod
 most-likely scoreline but still flagged FT.
 """
 
-AS_OF = "11 Jul 2026"
+AS_OF = "12 Jul 2026"
 
 # Final group standings: group -> [1st, 2nd, 3rd, 4th] (points for known top 3).
 GROUP_STANDINGS = {
@@ -84,8 +85,10 @@ KNOWN_RESULTS = {
     94: ("Belgium", (1, 4)),       # USA 1–4 Belgium
     95: ("Argentina", (3, 2)),     # Argentina 3–2 Egypt
     96: ("Switzerland", (1, 1)),   # Switzerland 1–1 Colombia (pens)
-    # Quarter-finals (2 of 4 done)
+    # Quarter-finals (all 4 done)
     97: ("France", (2, 0)),        # France 2–0 Morocco
+    98: ("England", (1, 2)),       # Norway 1–2 England
     99: ("Spain", (2, 1)),         # Spain 2–1 Belgium
-    # 98 Norway–England, 100 Argentina–Switzerland: pending → simulated
+    100: ("Argentina", (3, 1)),    # Argentina 3–1 Switzerland (a.e.t.)
+    # Semi-finals (France–Spain, England–Argentina) not yet played → simulated
 }

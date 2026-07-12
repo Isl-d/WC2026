@@ -18,25 +18,23 @@ best-third bipartite assignment, and reports a **bronze-medal** probability alon
 
 ## Predicted tournament — stage by stage
 
-> **Updated 11 July 2026 — knockout mode, quarter-finals (2 of 4 done).** Group stage, R32 and
-> R16 are complete; **France 2–0 Morocco** and **Spain 2–1 Belgium** are decided, so the first
-> semi-final is set — a blockbuster **France vs Spain**. England–Norway and Argentina–Switzerland
-> are still to play. The forecast fixes every decided match and Monte-Carlo simulates the rest —
-> the two remaining QFs, the semis, third-place and Final — over **250,000** simulations.
+> **Updated 12 July 2026 — knockout mode, semi-finals set.** All four quarter-finals are done
+> (France 2–0 Morocco, Spain 2–1 Belgium, England 2–1 Norway, Argentina 3–1 Switzerland a.e.t.),
+> so the **final four is locked**: 🇫🇷 France · 🇪🇸 Spain · 🏴󠁧󠁢󠁥󠁮󠁧󠁿 England · 🇦🇷 Argentina.
+> The semis (**France vs Spain**, **England vs Argentina**) are July 14–15 and not yet played.
+> The forecast fixes every decided match and Monte-Carlo simulates the two semis, third-place and
+> Final over **250,000** simulations.
 >
-> **Six teams remain:** France & Spain (both in the semis, drawn against each other), plus
-> Norway, England, Argentina, Switzerland.
 > Run it with `python run_knockout.py --sims 250000`.
 
 ### Title probability
 ![Title probability](outputs/viz/title_odds.png)
 
-> Headline forecast among the six survivors:
-> 🇪🇸 **Spain 34.0%** · 🇦🇷 Argentina 23.5% · 🇫🇷 France 19.8% · 🏴󠁧󠁢󠁥󠁮󠁧󠁿 England 16.1% ·
-> 🇳🇴 Norway 3.3% · 🇨🇭 Switzerland 3.2%.
-> Spain has surged because it is favoured to win the **France vs Spain semi-final** — which also
-> drops France, since one of the two must go out in the last four. This time the probability leader
-> and the most-likely-path champion agree: **Spain**. Full distribution in
+> Headline forecast among the four semi-finalists:
+> 🇪🇸 **Spain 31.3%** · 🇦🇷 Argentina 29.8% · 🏴󠁧󠁢󠁥󠁮󠁧󠁿 England 21.0% · 🇫🇷 France 17.9%.
+> Spain and Argentina are on opposite sides of the bracket, so the most-likely final is
+> **Spain vs Argentina**. France is the outsider of the four — it has to get past Spain in the
+> semi. Probability leader and most-likely-path champion agree: **Spain**. Full distribution in
 > [`outputs/title_odds.csv`](outputs/title_odds.csv).
 
 ### Final group standings
@@ -48,18 +46,18 @@ best-third bipartite assignment, and reports a **bronze-medal** probability alon
 ### Round of 16 (complete)
 ![Round of 16](outputs/viz/knockout_round_of_16.png)
 
-### Quarter-finals (2 of 4 played)
+### Quarter-finals (complete)
 ![Quarter-finals](outputs/viz/knockout_quarter-finals.png)
 
-### Semi-finals (France vs Spain set)
+### Semi-finals (France vs Spain · England vs Argentina)
 ![Semi-finals](outputs/viz/knockout_semi-finals.png)
 
 ### Third-place play-off & Final
 ![Third-place play-off](outputs/viz/knockout_third-place_play-off.png)
 ![Final](outputs/viz/knockout_final.png)
 
-> **Caveats (11 July update):** the four "best third-placed" R32 matchups are a reconstruction
-> (all four of those teams are now eliminated, so no effect on the live forecast). The 15–27 June
+> **Caveats (12 July update):** the four "best third-placed" R32 matchups are a reconstruction
+> (all four of those teams are eliminated, so no effect on the live forecast). The 15–27 June
 > group scores weren't reliably retrievable, so team strength (Elo) reflects data **through 14
 > June** plus current injuries — not the group-stage run.
 
